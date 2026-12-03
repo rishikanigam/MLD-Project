@@ -1,0 +1,21 @@
+Rearrest_Model,Feature,Rearrest_Rank,Rearrest_Permutation_Importance,In_Race_Top10,Race_AUC_Drop_When_Shuffled
+Logistic Regression,Age_at_Release,1,0.0557740989530003,True,0.019128931554967
+Logistic Regression,Gang_Affiliated,2,0.0252052094446201,True,0.0187971864500463
+Logistic Regression,Prior_Arrest_Episodes_Felony,3,0.014995434230583,False,
+Logistic Regression,Prison_Years,4,0.01098220332774,False,
+Logistic Regression,Prior_Arrest_Episodes_Property,5,0.0065136999887419,False,
+Logistic Regression,_v1,6,0.0053809245549045,False,
+Logistic Regression,Prison_Offense_Violent/Sex,7,0.0045527422314907,False,
+Logistic Regression,Condition_MH_SA,8,0.0044378742635351,True,0.0130384919339554
+Logistic Regression,Prior_Revocations_Parole,9,0.0043298147423423,False,
+Logistic Regression,Prior_Conviction_Episodes_Misd,10,0.0018165865199902,False,
+HistGradientBoosting,Age_at_Release,1,0.0537720939458433,True,0.019128931554967
+HistGradientBoosting,Gang_Affiliated,2,0.0286802960691495,True,0.0187971864500463
+HistGradientBoosting,Prior_Arrest_Episodes_Felony,3,0.0162167373422754,False,
+HistGradientBoosting,_v1,4,0.0104564965269773,False,
+HistGradientBoosting,Prison_Years,5,0.0102214264142716,False,
+HistGradientBoosting,Prior_Arrest_Episodes_Property,6,0.007524039535453,False,
+HistGradientBoosting,Gang_Affiliated__missing,7,0.0045571739763652,False,
+HistGradientBoosting,Prior_Arrest_Episodes_Misd,8,0.0044279117725371,False,
+HistGradientBoosting,Prior_Revocations_Parole,9,0.002888693510889,False,
+HistGradientBoosting,Condition_MH_SA,10,0.0026350297266435,True,0.0130384919339554
