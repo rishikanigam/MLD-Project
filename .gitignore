@@ -1,0 +1,11 @@
+# Environment and OS files
+.venv/
+.DS_Store
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Large generated model files (recreated by model.ipynb)
+saved_models/

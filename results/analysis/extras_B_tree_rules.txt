@@ -1,0 +1,22 @@
+|--- Gang_Affiliated <= 0.50
+|   |--- Prior_Arrest_Episodes_Property <= 2.50
+|   |   |--- Age_at_Release <= 35.50
+|   |   |   |--- class: 0
+|   |   |--- Age_at_Release >  35.50
+|   |   |   |--- class: 0
+|   |--- Prior_Arrest_Episodes_Property >  2.50
+|   |   |--- Age_at_Release <= 35.50
+|   |   |   |--- class: 0
+|   |   |--- Age_at_Release >  35.50
+|   |   |   |--- class: 0
+|--- Gang_Affiliated >  0.50
+|   |--- Prior_Arrest_Episodes_Property <= 3.50
+|   |   |--- Condition_MH_SA <= 0.50
+|   |   |   |--- class: 0
+|   |   |--- Condition_MH_SA >  0.50
+|   |   |   |--- class: 0
+|   |--- Prior_Arrest_Episodes_Property >  3.50
+|   |   |--- Age_at_Release <= 30.50
+|   |   |   |--- class: 1
+|   |   |--- Age_at_Release >  30.50
+|   |   |   |--- class: 0

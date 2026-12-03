@@ -1,0 +1,17 @@
+Feature,SoloAUC,Direction
+Percent_Days_Employed,0.6818750569604306,-
+Jobs_Per_Year,0.5837780267655946,-
+Program_Attendances,0.5725375670792835,-
+Residence_Changes,0.5339239348176105,+
+Employment_Exempt,0.5236878550533508,-
+Avg_Days_per_DrugTest,0.522457152353739,-
+Delinquency_Reports,0.517057124834033,-
+DrugTests_THC_Positive,0.5126060804254475,+
+Violations_ElectronicMonitoring,0.5084605226242362,-
+Violations_MoveWithoutPermission,0.507246796366684,-
+DrugTests_Cocaine_Positive,0.505351242586209,-
+Program_UnexcusedAbsences,0.5043999363830172,+
+Violations_Instruction,0.5034733800453539,-
+Violations_FailToReport,0.5030428038649104,+
+DrugTests_Other_Positive,0.502119464116269,-
+DrugTests_Meth_Positive,0.5008167455624475,-
