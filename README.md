@@ -38,9 +38,11 @@ To answer them, we train and compare a group-average baseline, logistic regressi
 | Does model choice matter? | No. All seven models reach test AUC 0.680-0.696 with overlapping 95% intervals. A 10-feature logistic regression gets 0.690. |
 | Are errors fair across races? | With release-time features the model is well calibrated for both races and the false-positive gap (Black minus White) is small: +0.026 and +0.030 for logistic regression and gradient boosting (borderline significant). With the leaky features it is +0.06 to +0.07 and clearly significant. |
 | What can be done? | Race-specific thresholds that equalize false-positive rates close that gap on the test set at almost no accuracy cost, but they widen the false-negative gap. Reweighing alone changes little. |
+| Which other groups does the model get wrong? | Age matters most. At one common cutoff (flag the top 30%), logistic regression's false-positive rate falls from 0.33 for ages 18-22 to 0.04 for 48 and older, while the false-negative rate rises from 0.32 to 0.92. White women are missed most (false-negative rate 0.86). The Black-vs-White comparison among men depends on the cutoff: Black men's false-positive rate is higher at each model's F1-maximizing cutoff, but lower at the common cutoff (Black minus White −0.036, 95% CI −0.066 to −0.003 for logistic regression; −0.012, CI −0.043 to 0.018 for gradient boosting). All on validation. |
+| Do the gaps differ for Year 2 and Year 3? | Year 2 false-positive gap (Black minus White, test) is +0.057 for both models and clearly above zero. Year 3 gaps are small and include zero. These models rank people poorly (test AUC 0.53-0.58), so the gaps describe weak models. |
 | Does the NIJ challenge metric catch this? | Barely. At its 0.5 cutoff the metric penalizes only the false-positive gap, so leaky models with larger gaps still score higher. |
 
-All numbers come from the CSV files in `results/analysis/`. Test numbers use models trained on the training rows only, with thresholds chosen on validation, and the test set scored once.
+The written discussion of these results is in `report/`. All numbers come from the CSV files in `results/analysis/`. Test numbers use models trained on the training rows only, with thresholds chosen on validation, and the test set scored once.
 
 ## 5. Project structure
 
@@ -55,7 +57,8 @@ MLD-Project/
 ├── src/
 │   ├── notebooks/
 │   │   ├── data.ipynb          cleaning, fixed split, leakage list, feature matrices (run this first)
-│   │   └── model.ipynb         seven models on validation
+│   │   ├── model.ipynb         seven models on validation
+│   │   └── year2_year3.ipynb   Year 2 and Year 3 re-arrest models and Black-White gaps (test set)
 │   └── scripts/
 │       ├── analysis.py             Q1/Q2: baseline, leakage comparison, error rates by race
 │       ├── ablation_missingness.py leakage in values or in missingness?
@@ -64,7 +67,12 @@ MLD-Project/
 │       ├── nij_metric.py           NIJ fairness-and-accuracy metric
 │       ├── test_seven_models.py    test-set scores for the seven notebook models
 │       ├── extras.py               confidence intervals, simple models, leakage sources, race proxies
+│       ├── intersectional.py       error rates by race x gender and by age group, permutation importance
+│       ├── intersectional_common_threshold.py   the same group error rates at one common cutoff
 │       └── make_figures.py         report figures
+├── report/
+│   ├── results_discussions.md  written discussion of Q1, Q2 and Q3
+│   └── Limitations.md          limitations of the study
 └── results/                        everything the code produces
     ├── split_ids.csv           the fixed split (made once by data.ipynb, then reused)
     ├── model_data.joblib       packaged train/validation/test matrices (made by data.ipynb)
@@ -106,15 +114,18 @@ python src/scripts/fixes.py                    # Q3: fixes, and the final test-s
 python src/scripts/nij_metric.py               # NIJ fairness-and-accuracy score
 python src/scripts/test_seven_models.py        # test-set scores for the seven notebook models
 python src/scripts/extras.py                   # confidence intervals, simple models, leakage sources, race proxies (a few minutes)
+python src/scripts/intersectional.py           # error rates by race x gender and age group, permutation importance (validation)
+python src/scripts/intersectional_common_threshold.py   # same group error rates at one common cutoff (run after intersectional.py)
 python src/scripts/make_figures.py             # figures 1-8
 ```
-Each script writes its tables to `results/analysis/` and `make_figures.py` writes images to `results/figures/`. `fixes.py` and `nij_metric.py` write `*_with_boosters.csv` files when XGBoost and CatBoost are installed. Run `fixes.py` and `extras.py` before `make_figures.py`.
+Each script writes its tables to `results/analysis/` and `make_figures.py` writes images to `results/figures/`. `fixes.py` and `nij_metric.py` write `*_with_boosters.csv` files when XGBoost and CatBoost are installed. Run `fixes.py` and `extras.py` before `make_figures.py`, and `intersectional.py` before `intersectional_common_threshold.py`.
 
-### Step 5 (optional): Seven models on validation
-In Jupyter, open `src/notebooks/model.ipynb` and choose Kernel, then Restart & Run All. It trains the seven models on the training rows and writes the validation table and plots to `results/model_evaluation/` (it also saves the fitted models to `saved_models/`, which is not tracked by git and can be deleted). The scripts do not depend on this notebook.
+### Step 5 (optional): The other two notebooks
+`src/notebooks/year2_year3.ipynb` (Restart & Run All) trains Year 2 and Year 3 models and writes the Black-White gap tables `year2_year3_*.csv` to `results/analysis/` (it needs Step 3 only). Then open `src/notebooks/model.ipynb` and choose Kernel, then Restart & Run All. It trains the seven models on the training rows and writes the validation table and plots to `results/model_evaluation/` (it also saves the fitted models to `saved_models/`, which is not tracked by git and can be deleted). None of the scripts depend on these notebooks.
 
 ### Step 6: Read the results
 - Start with this README's findings table, then the figures in `results/figures/`.
+- The written discussion is in `report/results_discussions.md` and `report/Limitations.md`.
 - Detailed numbers: `results/analysis/*.csv`. The final test-set tables are `q3_fixes_test_FINAL_with_boosters.csv`, `test_seven_models.csv` and `nij_fairness_metric_with_boosters.csv`.
 
 ### Troubleshooting
@@ -124,6 +135,7 @@ In Jupyter, open `src/notebooks/model.ipynb` and choose Kernel, then Restart & R
 | Notebook cannot find `../../data` | Start Jupyter from `src/notebooks/`, or open the notebook from there. |
 | "xgboost not installed" or "catboost not installed" | Install them (Step 2). The scripts still run on the other models. |
 | `make_figures.py` cannot find a CSV | Run `fixes.py` and `extras.py` first. |
+| `intersectional_common_threshold.py` cannot find the predictions file | Run `intersectional.py` first. |
 | Slightly different numbers in the last decimals for XGBoost or CatBoost | Expected across machines and library versions. Logistic regression and gradient boosting reproduce exactly. |
 
 ## 7. How we keep the evaluation honest
@@ -133,6 +145,7 @@ In Jupyter, open `src/notebooks/model.ipynb` and choose Kernel, then Restart & R
 - Confidence intervals come from 300-1,000 bootstrap resamples of the evaluation rows.
 - For comparison across models we use AUC. Several notebook models (logistic regression, random forest, XGBoost, CatBoost) are trained with class weighting, which distorts their probabilities, so their Brier score and F1 are not comparable with the unweighted models.
 - Error rates by race compare models at one common threshold (flag the top 30% by score), not at each model's own default.
+- `intersectional.py` picks each model's cutoff by maximizing validation F1, so the two models flag different shares of people. `intersectional_common_threshold.py` repeats the group error rates at the common cutoff, and the report states which rule each number uses. Some group differences change sign between the two rules.
 
 ## 8. Limitations
 
