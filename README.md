@@ -25,6 +25,7 @@ To answer them, we train and compare a group-average baseline, logistic regressi
 - **Target:** `Recidivism_Arrest_Year1` (re-arrested within one year of release). About 30% of people are positive. The file also has Year 2, Year 3 and 3-year outcomes.
 - **Features:** demographics (age at release, gender), residence area, criminal history (prior arrests, convictions, revocations), prison term, supervision risk score and level, and conditions such as mental-health or substance-abuse requirements.
 - **Race:** this file contains only `BLACK` and `WHITE`, so the fairness analysis compares those two groups.
+- **Column names:** four columns in the raw file are named `_v1` to `_v4`. By position in the NIJ codebook they are `_v1` = `Prior_Arrest_Episodes_PPViolationCharges`, `_v2` = `Prior_Conviction_Episodes_PPViolationCharges`, `_v3` = `Prior_Conviction_Episodes_DomesticViolenceCharges` and `_v4` = `Prior_Conviction_Episodes_GunCharges`. The result tables keep the short names.
 - **Two kinds of features.** *Release-time features* are known when a person leaves prison. Sixteen *supervision-period variables* (employment, drug tests, violations, program attendance, residence changes, delinquency reports) are recorded afterwards. The official Year 1 challenge test file contains none of them, so we treat them as leakage when used as inputs. We use them in two ways: as inputs (the "leaky" setting, for comparison) and as extra training targets (the winners' trick).
 - **Split:** one fixed 60/20/20 train/validation/test split, stratified by Year 1 outcome and race, saved in `results/split_ids.csv` (15,501 / 5,167 / 5,167 people).
 
@@ -72,7 +73,9 @@ MLD-Project/
 │       └── make_figures.py         report figures
 ├── report/
 │   ├── results_discussions.md  written discussion of Q1, Q2 and Q3
-│   └── Limitations.md          limitations of the study
+│   ├── Limitations.md          limitations of the study
+│   ├── B4_NIJ_leakage_audit.md the 16 supervision-period variables checked against the NIJ codebook
+│   └── B7_handoff_to_Person_C.md  what is where, for writing the final report
 └── results/                        everything the code produces
     ├── split_ids.csv           the fixed split (made once by data.ipynb, then reused)
     ├── model_data.joblib       packaged train/validation/test matrices (made by data.ipynb)
@@ -84,7 +87,7 @@ MLD-Project/
 ## 6. How to run the project
 
 ### Step 1: Requirements
-Python 3.10 or newer (we used 3.13) and a terminal. The raw data (`data/ml_project.csv`) is in the repository, so no download is needed.
+Python 3.10 or newer is recommended (we ran the scripts on 3.13; the notebooks also ran on 3.9) and a terminal. The raw data (`data/ml_project.csv`) is in the repository, so no download is needed.
 
 ### Step 2: Create an environment and install packages
 From the project folder:
