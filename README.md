@@ -26,7 +26,7 @@ To answer them, we train and compare a group-average baseline, logistic regressi
 - **Features:** demographics (age at release, gender), residence area, criminal history (prior arrests, convictions, revocations), prison term, supervision risk score and level, and conditions such as mental-health or substance-abuse requirements.
 - **Race:** this file contains only `BLACK` and `WHITE`, so the fairness analysis compares those two groups.
 - **Two kinds of features.** *Release-time features* are known when a person leaves prison. Sixteen *supervision-period variables* (employment, drug tests, violations, program attendance, residence changes, delinquency reports) are recorded afterwards. The official Year 1 challenge test file contains none of them, so we treat them as leakage when used as inputs. We use them in two ways: as inputs (the "leaky" setting, for comparison) and as extra training targets (the winners' trick).
-- **Split:** one fixed stratified 60/20/20 train/validation/test split, saved in `src/results/split_ids.csv` (15,501 / 5,167 / 5,167 people).
+- **Split:** one fixed 60/20/20 train/validation/test split, stratified by Year 1 outcome and race, saved in `results/split_ids.csv` (15,501 / 5,167 / 5,167 people).
 
 ## 4. Key findings
 
@@ -40,85 +40,88 @@ To answer them, we train and compare a group-average baseline, logistic regressi
 | What can be done? | Race-specific thresholds that equalize false-positive rates close that gap on the test set at almost no accuracy cost, but they widen the false-negative gap. Reweighing alone changes little. |
 | Does the NIJ challenge metric catch this? | Barely. At its 0.5 cutoff the metric penalizes only the false-positive gap, so leaky models with larger gaps still score higher. |
 
-All numbers come from the CSV files in `src/results/analysis/`. Test numbers use models trained on the training rows only, with thresholds chosen on validation, and the test set scored once.
+All numbers come from the CSV files in `results/analysis/`. Test numbers use models trained on the training rows only, with thresholds chosen on validation, and the test set scored once.
 
 ## 5. Project structure
 
 ```
-MLD-Project-main/
+MLD-Project/
 ├── README.md
+├── .gitignore
 ├── data/
 │   ├── ml_project.csv          raw NIJ dataset
 │   ├── cleaned_data.csv        cleaned data (made by data.ipynb)
 │   └── model_inputs.csv        model-ready feature matrix, 91 columns (made by data.ipynb)
-└── src/
-    ├── data.ipynb              cleaning, split, leakage list, feature matrices
-    ├── code.ipynb              first look at the raw data
-    ├── model.ipynb             seven models on validation
-    ├── analysis.py             Q1/Q2: baseline, leakage comparison, error rates by race
-    ├── ablation_missingness.py leakage in values or in missingness?
-    ├── winner_light.py         light multi-target stacking (winning approach)
-    ├── fixes.py                Q3: reweighing and equal-FPR thresholds, final test results
-    ├── nij_metric.py           NIJ fairness-and-accuracy metric
-    ├── test_seven_models.py    test-set scores for the seven notebook models
-    ├── extras.py               confidence intervals, simple models, leakage sources, race proxies
-    ├── make_figures.py         report figures
-    └── results/
-        ├── split_ids.csv       the fixed split (do not regenerate)
-        ├── model_data.joblib   packaged train/validation/test matrices for the notebooks
-        ├── model_evaluation/   per-model validation plots and the seven-model table
-        ├── analysis/           all result tables (CSV/TXT)
-        └── figures/            figures 1-8 for the report
+├── src/
+│   ├── notebooks/
+│   │   ├── data.ipynb          cleaning, fixed split, leakage list, feature matrices (run this first)
+│   │   └── model.ipynb         seven models on validation
+│   └── scripts/
+│       ├── analysis.py             Q1/Q2: baseline, leakage comparison, error rates by race
+│       ├── ablation_missingness.py leakage in values or in missingness?
+│       ├── winner_light.py         light multi-target stacking (winning approach)
+│       ├── fixes.py                Q3: reweighing and equal-FPR thresholds, final test results
+│       ├── nij_metric.py           NIJ fairness-and-accuracy metric
+│       ├── test_seven_models.py    test-set scores for the seven notebook models
+│       ├── extras.py               confidence intervals, simple models, leakage sources, race proxies
+│       └── make_figures.py         report figures
+└── results/                        everything the code produces
+    ├── split_ids.csv           the fixed split (made once by data.ipynb, then reused)
+    ├── model_data.joblib       packaged train/validation/test matrices (made by data.ipynb)
+    ├── model_evaluation/       per-model validation plots and the seven-model table (made by model.ipynb)
+    ├── analysis/               all result tables (CSV/TXT)
+    └── figures/                figures 1-8 for the report
 ```
 
 ## 6. How to run the project
 
 ### Step 1: Requirements
-Python 3.10 or newer (we used 3.13) and a terminal. The data and the fixed split are already in the folder, so no download is needed.
+Python 3.10 or newer (we used 3.13) and a terminal. The raw data (`data/ml_project.csv`) is in the repository, so no download is needed.
 
 ### Step 2: Create an environment and install packages
 From the project folder:
 ```
-cd MLD-Project-main
+cd MLD-Project
 python3 -m venv .venv
 source .venv/bin/activate          # on Windows: .venv\Scripts\activate
 pip install pandas numpy scikit-learn matplotlib joblib seaborn xgboost catboost jupyter
 ```
 On a Mac, if XGBoost reports a missing `libomp`, run `brew install libomp` and try again. Without XGBoost and CatBoost the scripts still run on the other models, and say which models they skipped.
 
-### Step 3 (optional): Rebuild the cleaned data
-`cleaned_data.csv`, `model_inputs.csv` and `src/results/model_data.joblib` are included. To regenerate them, open `src/data.ipynb` and run all cells (see Step 5 for how to start Jupyter). The fixed split in `src/results/split_ids.csv` is reused, so everyone gets the same train, validation and test rows.
-
-### Step 4: Run the analysis scripts
-Run these from the **project folder** (not from `src/`), in this order:
+### Step 3: Build the data and the split (run this first)
+Start Jupyter from the notebooks folder and run the data notebook:
 ```
-python src/analysis.py                 # Q1/Q2: baseline, release-time vs all features, error rates by race (validation)
-python src/ablation_missingness.py     # leakage: values or missingness?
-python src/winner_light.py             # light version of the winning stacking approach (a few minutes)
-python src/fixes.py                    # Q3: fixes, and the final test-set results
-python src/nij_metric.py               # NIJ fairness-and-accuracy score
-python src/test_seven_models.py        # test-set scores for the seven notebook models
-python src/extras.py                   # confidence intervals, simple models, leakage sources, race proxies (a few minutes)
-python src/make_figures.py             # figures 1-8
-```
-Each script writes its tables to `src/results/analysis/` and `make_figures.py` writes images to `src/results/figures/`. `fixes.py` and `nij_metric.py` write `*_with_boosters.csv` files when XGBoost and CatBoost are installed. Run `fixes.py` before `make_figures.py`.
-
-### Step 5: Run the notebooks
-The notebooks must be run from the `src/` folder, because they look for `../data` and `results/`:
-```
-cd src
+cd src/notebooks
 jupyter notebook
 ```
-Open `model.ipynb` and choose Kernel, then Restart & Run All. It trains the seven models on the training rows and writes the validation table and plots to `src/results/model_evaluation/` (it also saves the fitted models to `src/saved_models/`, which can be deleted).
+Open `data.ipynb` and choose Kernel, then Restart & Run All. It writes `data/cleaned_data.csv`, `data/model_inputs.csv`, `results/split_ids.csv` (15,501 / 5,167 / 5,167 people) and `results/model_data.joblib`. Every script below needs these files. If `results/split_ids.csv` already exists it is reused, so everyone gets the same train, validation and test rows.
+
+### Step 4: Run the analysis scripts
+Run these from the **project folder** (`MLD-Project`, not from `src/`), in this order:
+```
+python src/scripts/analysis.py                 # Q1/Q2: baseline, release-time vs all features, error rates by race (validation)
+python src/scripts/ablation_missingness.py     # leakage: values or missingness?
+python src/scripts/winner_light.py             # light version of the winning stacking approach (a few minutes)
+python src/scripts/fixes.py                    # Q3: fixes, and the final test-set results
+python src/scripts/nij_metric.py               # NIJ fairness-and-accuracy score
+python src/scripts/test_seven_models.py        # test-set scores for the seven notebook models
+python src/scripts/extras.py                   # confidence intervals, simple models, leakage sources, race proxies (a few minutes)
+python src/scripts/make_figures.py             # figures 1-8
+```
+Each script writes its tables to `results/analysis/` and `make_figures.py` writes images to `results/figures/`. `fixes.py` and `nij_metric.py` write `*_with_boosters.csv` files when XGBoost and CatBoost are installed. Run `fixes.py` and `extras.py` before `make_figures.py`.
+
+### Step 5 (optional): Seven models on validation
+In Jupyter, open `src/notebooks/model.ipynb` and choose Kernel, then Restart & Run All. It trains the seven models on the training rows and writes the validation table and plots to `results/model_evaluation/` (it also saves the fitted models to `saved_models/`, which is not tracked by git and can be deleted). The scripts do not depend on this notebook.
 
 ### Step 6: Read the results
-- Start with this README's findings table, then the figures in `src/results/figures/`.
-- Detailed numbers: `src/results/analysis/*.csv`. The final test-set tables are `q3_fixes_test_FINAL_with_boosters.csv`, `test_seven_models.csv` and `nij_fairness_metric_with_boosters.csv`.
+- Start with this README's findings table, then the figures in `results/figures/`.
+- Detailed numbers: `results/analysis/*.csv`. The final test-set tables are `q3_fixes_test_FINAL_with_boosters.csv`, `test_seven_models.csv` and `nij_fairness_metric_with_boosters.csv`.
 
 ### Troubleshooting
 | Problem | Fix |
 |---|---|
-| `FileNotFoundError` for a data or results file | Run the scripts from the project folder, and the notebooks from `src/`. |
+| `FileNotFoundError` for `split_ids.csv`, `model_data.joblib` or a data file | Run `data.ipynb` first (Step 3), and run the scripts from the project folder. |
+| Notebook cannot find `../../data` | Start Jupyter from `src/notebooks/`, or open the notebook from there. |
 | "xgboost not installed" or "catboost not installed" | Install them (Step 2). The scripts still run on the other models. |
 | `make_figures.py` cannot find a CSV | Run `fixes.py` and `extras.py` first. |
 | Slightly different numbers in the last decimals for XGBoost or CatBoost | Expected across machines and library versions. Logistic regression and gradient boosting reproduce exactly. |
