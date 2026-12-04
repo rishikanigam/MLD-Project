@@ -68,6 +68,7 @@ MLD-Project/
 │       ├── nij_metric.py           NIJ fairness-and-accuracy metric
 │       ├── test_seven_models.py    test-set scores for the seven notebook models
 │       ├── extras.py               confidence intervals, simple models, leakage sources, race proxies
+│       ├── test_set_leakage.py     test-set versions of the leakage sources, timing check and stacking (Figures 4 and 5 in the report)
 │       ├── intersectional.py       error rates by race x gender and by age group, permutation importance
 │       ├── intersectional_common_threshold.py   the same group error rates at one common cutoff
 │       └── make_figures.py         report figures
@@ -116,6 +117,7 @@ python src/scripts/fixes.py                    # Q3: fixes, and the final test-s
 python src/scripts/nij_metric.py               # NIJ fairness-and-accuracy score
 python src/scripts/test_seven_models.py        # test-set scores for the seven notebook models
 python src/scripts/extras.py                   # confidence intervals, simple models, leakage sources, race proxies (a few minutes)
+python src/scripts/test_set_leakage.py          # test-set leakage sources, timing and stacking, plus their two figures (a few minutes)
 python src/scripts/intersectional.py           # error rates by race x gender and age group, permutation importance (validation)
 python src/scripts/intersectional_common_threshold.py   # same group error rates at one common cutoff (run after intersectional.py)
 python src/scripts/make_figures.py             # figures 1-8
