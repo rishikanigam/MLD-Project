@@ -74,8 +74,7 @@ MLD-Project/
 ├── report/
 │   ├── results_discussions.md  written discussion of Q1, Q2 and Q3
 │   ├── Limitations.md          limitations of the study
-│   ├── B4_NIJ_leakage_audit.md the 16 supervision-period variables checked against the NIJ codebook
-│   └── B7_handoff_to_Person_C.md  what is where, for writing the final report
+│   └── B4_NIJ_leakage_audit.md the 16 supervision-period variables checked against the NIJ codebook
 └── results/                        everything the code produces
     ├── split_ids.csv           the fixed split (made once by data.ipynb, then reused)
     ├── model_data.joblib       packaged train/validation/test matrices (made by data.ipynb)
